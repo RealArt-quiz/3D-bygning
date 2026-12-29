@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D-model af bygning</title>
+<meta name="claude:search" content="Interaktiv 3D-model af en bygning med tre etager og arealer, vægge, døre, vinduer, kviste og halvvalmet tag. Drej modellen med én finger, zoom med to, og vis etagerne én ad gangen eller skjul taget. Ligner en simpel BIM-viewer i browseren.">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dfe9f1,#0d1620);--ink:light-dark(#0f1c26,#e8eef3);--bar:light-dark(#ffffffe6,#14212ce6);--acc:#00a86b;--line:light-dark(#c9d6e0,#2a3a47)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 "Schibsted Grotesk",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+header{position:fixed;top:0;left:0;right:0;padding:12px 16px;pointer-events:none}
+h1{margin:0;font-size:clamp(22px,5vw,34px);font-weight:800;line-height:1.05}
+header p{margin:4px 0 0;font-size:14px;opacity:.75}
+nav{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;backdrop-filter:blur(8px)}
+nav button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+nav button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+nav button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#hint{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);font-size:13px;opacity:.7;white-space:nowrap;pointer-events:none}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:15px;opacity:.7}
+</style>
+<canvas id="c"></canvas>
+<header><h1>3D-model</h1><p>Bruttoareal 702 m² · netto 569 m² · 3 etager</p></header>
+<div id="load">Henter 3D …</div>
+<div id="hint">Én finger: drej · to fingre: zoom og flyt</div>
+<nav>
+ <button id="b-all" aria-pressed="true">Alle</button>
+ <button id="b-L0" aria-pressed="false">Stue · 352 m²</button>
+ <button id="b-L1" aria-pressed="false">1. sal · 265 m²</button>
+ <button id="b-L2" aria-pressed="false">2. sal · 85 m²</button>
+ <button id="b-tag" aria-pressed="true">Tag</button>
+ <button id="b-reset" aria-pressed="false">Nulstil</button>
+</nav>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+if(!window.THREE){document.getElementById("load").textContent="3D-biblioteket kunne ikke hentes. Siden kræver internetforbindelse.";}
+</script>
+<script>
+if(window.THREE){
+const D = {"etager":{"L0":0,"L1":2700,"L2":5200},"vaegge":[{"id":"W0-YV-V","etage":"L0","start":[475,475],"slut":[475,28025],"tykkelse_mm":950,"hoejde_mm":2700,"type":"ydervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W0-YV-N","etage":"L0","start":[475,28025],"slut":[10725,28025],"tykkelse_mm":950,"hoejde_mm":2700,"type":"ydervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W0-YV-O","etage":"L0","start":[10725,28025],"slut":[10725,475],"tykkelse_mm":950,"hoejde_mm":2700,"type":"ydervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W0-YV-S","etage":"L0","start":[10725,475],"slut":[475,475],"tykkelse_mm":950,"hoejde_mm":2700,"type":"ydervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W0-IV-MIDT-S","etage":"L0","start":[5500,2200],"slut":[5500,3800],"tykkelse_mm":100,"hoejde_mm":2400,"type":"indervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W0-BV-FYR-O","etage":"L0","start":[5450,3900],"slut":[5450,6350],"tykkelse_mm":200,"hoejde_mm":2400,"type":"brandvaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W0-BV-FYR-S","etage":"L0","start":[950,3900],"slut":[5450,3900],"tykkelse_mm":200,"hoejde_mm":2400,"type":"brandvaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W0-BV-FYR-N","etage":"L0","start":[950,6350],"slut":[5450,6350],"tykkelse_mm":200,"hoejde_mm":2400,"type":"brandvaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W0-IV-MIDT","etage":"L0","start":[5500,6450],"slut":[5500,27550],"tykkelse_mm":100,"hoejde_mm":2400,"type":"indervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W0-IV-WCBAD-S","etage":"L0","start":[2215,2200],"slut":[5500,2200],"tykkelse_mm":100,"hoejde_mm":2400,"type":"indervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W0-IV-WC-O","etage":"L0","start":[2420,2200],"slut":[2420,3800],"tykkelse_mm":100,"hoejde_mm":2400,"type":"indervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W0-IV-WC-S","etage":"L0","start":[950,1600],"slut":[1630,1600],"tykkelse_mm":100,"hoejde_mm":2400,"type":"indervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W0-IV-WC-SKRAA","etage":"L0","start":[1630,1600],"slut":[2215,2200],"tykkelse_mm":100,"hoejde_mm":2400,"type":"indervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W0-IV-GANG-O","etage":"L0","start":[7000,950],"slut":[7000,9760],"tykkelse_mm":100,"hoejde_mm":2400,"type":"indervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W0-IV-OPB","etage":"L0","start":[7000,4400],"slut":[10250,4400],"tykkelse_mm":100,"hoejde_mm":2400,"type":"indervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W0-IV-HALL-S","etage":"L0","start":[7000,6880],"slut":[10250,6880],"tykkelse_mm":100,"hoejde_mm":2400,"type":"indervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W0-IV-HALL-N","etage":"L0","start":[7000,9760],"slut":[10250,9760],"tykkelse_mm":100,"hoejde_mm":2400,"type":"indervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W0-IV-ENTRE-S","etage":"L0","start":[5500,18880],"slut":[10250,18880],"tykkelse_mm":100,"hoejde_mm":2400,"type":"indervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W0-IV-ENTRE-N","etage":"L0","start":[5500,22150],"slut":[10250,22150],"tykkelse_mm":100,"hoejde_mm":2400,"type":"indervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W0-KB-V-O","etage":"L0","start":[4450,23550],"slut":[4450,27550],"tykkelse_mm":100,"hoejde_mm":2400,"type":"indervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W0-KB-V-S","etage":"L0","start":[950,23550],"slut":[4450,23550],"tykkelse_mm":100,"hoejde_mm":2400,"type":"indervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W0-KB-O-V","etage":"L0","start":[6750,23550],"slut":[6750,27550],"tykkelse_mm":100,"hoejde_mm":2400,"type":"indervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W0-KB-O-S","etage":"L0","start":[6750,23550],"slut":[10250,23550],"tykkelse_mm":100,"hoejde_mm":2400,"type":"indervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W0-SKUR-S","etage":"L0","start":[0,10520],"slut":[-3875,10520],"tykkelse_mm":250,"hoejde_mm":2755,"type":"ydervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W0-SKUR-V","etage":"L0","start":[-3875,10520],"slut":[-3875,18275],"tykkelse_mm":250,"hoejde_mm":2755,"type":"ydervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W0-SKUR-N","etage":"L0","start":[-3875,18275],"slut":[0,18275],"tykkelse_mm":250,"hoejde_mm":2755,"type":"ydervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W1-GAVL-S","etage":"L1","start":[11200,115],"slut":[0,115],"tykkelse_mm":230,"hoejde_mm":2700,"type":"ydervaeg","fastgoer_top_til":["R-HOVED"],"fastgoer_bund_til":[]},{"id":"W1-GAVL-N","etage":"L1","start":[0,28385],"slut":[11200,28385],"tykkelse_mm":230,"hoejde_mm":2700,"type":"ydervaeg","fastgoer_top_til":["R-HOVED"],"fastgoer_bund_til":[]},{"id":"W1-KVIST-V","etage":"L1","start":[115,9875],"slut":[115,18805],"tykkelse_mm":230,"hoejde_mm":2650,"type":"ydervaeg","fastgoer_top_til":["R-KVIST-V"],"fastgoer_bund_til":[]},{"id":"W1-KVIST-O","etage":"L1","start":[10680,18805],"slut":[10680,9875],"tykkelse_mm":230,"hoejde_mm":2650,"type":"ydervaeg","fastgoer_top_til":["R-KVIST-O"],"fastgoer_bund_til":[]},{"id":"W1-KIND-VS","etage":"L1","start":[3580,9875],"slut":[0,9875],"tykkelse_mm":230,"hoejde_mm":2650,"type":"ydervaeg","fastgoer_top_til":["R-KVIST-V"],"fastgoer_bund_til":[]},{"id":"W1-KIND-VS2","etage":"L1","start":[4735,9875],"slut":[3580,9875],"tykkelse_mm":230,"hoejde_mm":2650,"type":"ydervaeg","fastgoer_top_til":["R-KVIST-V"],"fastgoer_bund_til":["R-HOVED"]},{"id":"W1-KIND-VN","etage":"L1","start":[0,18805],"slut":[3580,18805],"tykkelse_mm":230,"hoejde_mm":2650,"type":"ydervaeg","fastgoer_top_til":["R-KVIST-V"],"fastgoer_bund_til":[]},{"id":"W1-KIND-VN2","etage":"L1","start":[3580,18805],"slut":[4735,18805],"tykkelse_mm":230,"hoejde_mm":2650,"type":"ydervaeg","fastgoer_top_til":["R-KVIST-V"],"fastgoer_bund_til":["R-HOVED"]},{"id":"W1-KIND-OS","etage":"L1","start":[10800,9875],"slut":[6600,9875],"tykkelse_mm":230,"hoejde_mm":2650,"type":"ydervaeg","fastgoer_top_til":["R-KVIST-O"],"fastgoer_bund_til":[]},{"id":"W1-KIND-ON","etage":"L1","start":[6110,18805],"slut":[10800,18805],"tykkelse_mm":230,"hoejde_mm":2650,"type":"ydervaeg","fastgoer_top_til":["R-KVIST-O"],"fastgoer_bund_til":[]},{"id":"W1-SKUNK-SV","etage":"L1","start":[1250,230],"slut":[1250,9760],"tykkelse_mm":100,"hoejde_mm":1200,"type":"indervaeg","fastgoer_top_til":["R-HOVED"],"fastgoer_bund_til":[]},{"id":"W1-SKUNK-NV","etage":"L1","start":[1250,18920],"slut":[1250,28270],"tykkelse_mm":100,"hoejde_mm":1200,"type":"indervaeg","fastgoer_top_til":["R-HOVED"],"fastgoer_bund_til":[]},{"id":"W1-SKUNK-SO","etage":"L1","start":[9950,230],"slut":[9950,9760],"tykkelse_mm":100,"hoejde_mm":1200,"type":"indervaeg","fastgoer_top_til":["R-HOVED"],"fastgoer_bund_til":[]},{"id":"W1-SKUNK-NO","etage":"L1","start":[9950,18920],"slut":[9950,28270],"tykkelse_mm":100,"hoejde_mm":1200,"type":"indervaeg","fastgoer_top_til":["R-HOVED"],"fastgoer_bund_til":[]},{"id":"W1-IV-LAB-V","etage":"L1","start":[6110,10720],"slut":[6110,18805],"tykkelse_mm":100,"hoejde_mm":2300,"type":"indervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W1-IV-LAB-SKRAA","etage":"L1","start":[6600,9990],"slut":[6110,10720],"tykkelse_mm":100,"hoejde_mm":2300,"type":"indervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W1-IV-WC-O","etage":"L1","start":[3850,230],"slut":[3850,4145],"tykkelse_mm":100,"hoejde_mm":2300,"type":"indervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W1-IV-WC-N","etage":"L1","start":[1300,4145],"slut":[3900,4145],"tykkelse_mm":100,"hoejde_mm":2300,"type":"indervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W1-IV-WC-MIDT","etage":"L1","start":[1300,2600],"slut":[3850,2600],"tykkelse_mm":100,"hoejde_mm":2300,"type":"indervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W1-IV-TRAPPE-S","etage":"L1","start":[7530,6830],"slut":[9950,6830],"tykkelse_mm":100,"hoejde_mm":2300,"type":"indervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W1-IV-TRAPPE-V","etage":"L1","start":[7580,6830],"slut":[7580,8700],"tykkelse_mm":100,"hoejde_mm":2300,"type":"indervaeg","fastgoer_top_til":[],"fastgoer_bund_til":[]},{"id":"W2-LOUNGE-V","etage":"L2","start":[3650,3080],"slut":[3650,9775],"tykkelse_mm":100,"hoejde_mm":1000,"type":"indervaeg","fastgoer_top_til":["R-HOVED"],"fastgoer_bund_til":[]},{"id":"W2-LOUNGE-O","etage":"L2","start":[7550,3080],"slut":[7550,9775],"tykkelse_mm":100,"hoejde_mm":1000,"type":"indervaeg","fastgoer_top_til":["R-HOVED"],"fastgoer_bund_til":[]},{"id":"W2-LOUNGE-S","etage":"L2","start":[3600,3080],"slut":[7600,3080],"tykkelse_mm":100,"hoejde_mm":2900,"type":"indervaeg","fastgoer_top_til":["R-HOVED"],"fastgoer_bund_til":[]},{"id":"W2-MOEDE-S","etage":"L2","start":[3100,9775],"slut":[8100,9775],"tykkelse_mm":100,"hoejde_mm":2900,"type":"indervaeg","fastgoer_top_til":["R-KVIST-V","R-KVIST-O"],"fastgoer_bund_til":[]},{"id":"W2-MOEDE-V","etage":"L2","start":[3150,9775],"slut":[3150,18755],"tykkelse_mm":100,"hoejde_mm":1700,"type":"indervaeg","fastgoer_top_til":["R-KVIST-V"],"fastgoer_bund_til":[]},{"id":"W2-MOEDE-O","etage":"L2","start":[8050,9775],"slut":[8050,18755],"tykkelse_mm":100,"hoejde_mm":1700,"type":"indervaeg","fastgoer_top_til":["R-KVIST-O"],"fastgoer_bund_til":[]},{"id":"W2-MOEDE-N","etage":"L2","start":[3100,18755],"slut":[8100,18755],"tykkelse_mm":100,"hoejde_mm":2900,"type":"indervaeg","fastgoer_top_til":["R-KVIST-V","R-KVIST-O"],"fastgoer_bund_til":[]},{"id":"W2-DEPOT-V","etage":"L2","start":[4550,18755],"slut":[4550,25810],"tykkelse_mm":100,"hoejde_mm":1900,"type":"indervaeg","fastgoer_top_til":["R-HOVED"],"fastgoer_bund_til":[]},{"id":"W2-DEPOT-O","etage":"L2","start":[6750,18755],"slut":[6750,25810],"tykkelse_mm":100,"hoejde_mm":1900,"type":"indervaeg","fastgoer_top_til":["R-HOVED"],"fastgoer_bund_til":[]},{"id":"W2-DEPOT-N","etage":"L2","start":[4500,25810],"slut":[6800,25810],"tykkelse_mm":100,"hoejde_mm":2900,"type":"indervaeg","fastgoer_top_til":["R-HOVED"],"fastgoer_bund_til":[]}],"aab":[{"vaeg":"W0-YV-S","type":"vindue","afstand_fra_start_mm":8375,"bredde_mm":1500,"hoejde_mm":1450,"brystning_mm":900,"udvendig":true},{"vaeg":"W0-YV-S","type":"vindue","afstand_fra_start_mm":2375,"bredde_mm":1500,"hoejde_mm":1450,"brystning_mm":900,"udvendig":true},{"vaeg":"W0-YV-V","type":"vindue","afstand_fra_start_mm":20550,"bredde_mm":2350,"hoejde_mm":1740,"brystning_mm":420,"udvendig":true},{"vaeg":"W0-YV-V","type":"vindue","afstand_fra_start_mm":7400,"bredde_mm":2350,"hoejde_mm":1740,"brystning_mm":420,"udvendig":true},{"vaeg":"W0-YV-V","type":"doer","afstand_fra_start_mm":4610,"bredde_mm":1000,"hoejde_mm":2100,"brystning_mm":null,"udvendig":true},{"vaeg":"W0-YV-O","type":"doer","afstand_fra_start_mm":20510,"bredde_mm":1000,"hoejde_mm":2100,"brystning_mm":null,"udvendig":true},{"vaeg":"W0-YV-O","type":"vindue","afstand_fra_start_mm":19255,"bredde_mm":1500,"hoejde_mm":1300,"brystning_mm":800,"udvendig":true},{"vaeg":"W0-YV-O","type":"doer","afstand_fra_start_mm":7510,"bredde_mm":2090,"hoejde_mm":2100,"brystning_mm":null,"udvendig":true},{"vaeg":"W0-IV-MIDT","type":"doer","afstand_fra_start_mm":2290,"bredde_mm":800,"hoejde_mm":2100,"brystning_mm":null,"udvendig":false},{"vaeg":"W0-IV-MIDT","type":"doer","afstand_fra_start_mm":14310,"bredde_mm":1820,"hoejde_mm":2100,"brystning_mm":null,"udvendig":false},{"vaeg":"W0-IV-MIDT","type":"doer","afstand_fra_start_mm":17100,"bredde_mm":800,"hoejde_mm":2100,"brystning_mm":null,"udvendig":false},{"vaeg":"W0-IV-WCBAD-S","type":"doer","afstand_fra_start_mm":1225,"bredde_mm":800,"hoejde_mm":2100,"brystning_mm":null,"udvendig":false},{"vaeg":"W0-IV-WC-SKRAA","type":"doer","afstand_fra_start_mm":419,"bredde_mm":750,"hoejde_mm":2100,"brystning_mm":null,"udvendig":false},{"vaeg":"W0-IV-GANG-O","type":"doer","afstand_fra_start_mm":860,"bredde_mm":800,"hoejde_mm":2100,"brystning_mm":null,"udvendig":false},{"vaeg":"W0-IV-GANG-O","type":"doer","afstand_fra_start_mm":4270,"bredde_mm":800,"hoejde_mm":2100,"brystning_mm":null,"udvendig":false},{"vaeg":"W0-IV-GANG-O","type":"doer","afstand_fra_start_mm":6840,"bredde_mm":800,"hoejde_mm":2100,"brystning_mm":null,"udvendig":false},{"vaeg":"W0-IV-ENTRE-S","type":"doer","afstand_fra_start_mm":750,"bredde_mm":1400,"hoejde_mm":2100,"brystning_mm":null,"udvendig":false},{"vaeg":"W0-IV-ENTRE-N","type":"doer","afstand_fra_start_mm":2400,"bredde_mm":800,"hoejde_mm":2100,"brystning_mm":null,"udvendig":false},{"vaeg":"W0-SKUR-S","type":"doer","afstand_fra_start_mm":2050,"bredde_mm":900,"hoejde_mm":2000,"brystning_mm":null,"udvendig":true},{"vaeg":"W0-SKUR-N","type":"vindue","afstand_fra_start_mm":1895,"bredde_mm":900,"hoejde_mm":900,"brystning_mm":1085,"udvendig":true},{"vaeg":"W1-GAVL-S","type":"vindue","afstand_fra_start_mm":6800,"bredde_mm":2250,"hoejde_mm":1840,"brystning_mm":550,"udvendig":true},{"vaeg":"W1-GAVL-S","type":"vindue","afstand_fra_start_mm":4400,"bredde_mm":2250,"hoejde_mm":1840,"brystning_mm":550,"udvendig":true},{"vaeg":"W1-GAVL-N","type":"vindue","afstand_fra_start_mm":4275,"bredde_mm":2350,"hoejde_mm":1810,"brystning_mm":580,"udvendig":true},{"vaeg":"W1-GAVL-N","type":"vindue","afstand_fra_start_mm":6925,"bredde_mm":2350,"hoejde_mm":1810,"brystning_mm":580,"udvendig":true},{"vaeg":"W1-KVIST-V","type":"vindue","afstand_fra_start_mm":2270,"bredde_mm":1490,"hoejde_mm":1330,"brystning_mm":1050,"udvendig":true},{"vaeg":"W1-KVIST-V","type":"doer","afstand_fra_start_mm":3670,"bredde_mm":1310,"hoejde_mm":2380,"brystning_mm":null,"udvendig":true},{"vaeg":"W1-KVIST-V","type":"doer","afstand_fra_start_mm":5270,"bredde_mm":1310,"hoejde_mm":2380,"brystning_mm":null,"udvendig":true},{"vaeg":"W1-KVIST-V","type":"vindue","afstand_fra_start_mm":6670,"bredde_mm":1490,"hoejde_mm":1330,"brystning_mm":1050,"udvendig":true},{"vaeg":"W1-KVIST-O","type":"vindue","afstand_fra_start_mm":7110,"bredde_mm":2310,"hoejde_mm":1530,"brystning_mm":850,"udvendig":true},{"vaeg":"W1-KVIST-O","type":"vindue","afstand_fra_start_mm":4515,"bredde_mm":2310,"hoejde_mm":1530,"brystning_mm":850,"udvendig":true},{"vaeg":"W1-KVIST-O","type":"vindue","afstand_fra_start_mm":1915,"bredde_mm":2310,"hoejde_mm":1530,"brystning_mm":850,"udvendig":true},{"vaeg":"W1-IV-LAB-V","type":"doer","afstand_fra_start_mm":1060,"bredde_mm":800,"hoejde_mm":2100,"brystning_mm":null,"udvendig":false},{"vaeg":"W1-IV-WC-O","type":"doer","afstand_fra_start_mm":1895,"bredde_mm":800,"hoejde_mm":2100,"brystning_mm":null,"udvendig":false},{"vaeg":"W1-IV-WC-O","type":"doer","afstand_fra_start_mm":3485,"bredde_mm":800,"hoejde_mm":2100,"brystning_mm":null,"udvendig":false},{"vaeg":"W2-MOEDE-S","type":"doer","afstand_fra_start_mm":2500,"bredde_mm":1560,"hoejde_mm":2100,"brystning_mm":null,"udvendig":false},{"vaeg":"W2-MOEDE-N","type":"doer","afstand_fra_start_mm":2500,"bredde_mm":800,"hoejde_mm":2100,"brystning_mm":null,"udvendig":false}],"daek":[{"etage":"L0","omrids":[[0,0],[11200,0],[11200,28500],[0,28500]],"huller":[],"tykkelse_mm":515},{"etage":"L1","omrids":[[0,0],[11200,0],[11200,28500],[0,28500]],"huller":[[[7630,6880],[9900,6880],[9900,9710],[7630,9710]]],"tykkelse_mm":300},{"etage":"L2","omrids":[[3600,3030],[7600,3030],[7600,9730],[8100,9730],[8100,18810],[6800,18810],[6800,25860],[4500,25860],[4500,18810],[3100,18810],[3100,9730],[3600,9730]],"huller":[[[3700,6394],[5461,6394],[5461,7394],[3700,7394]]],"tykkelse_mm":200}],"ovenlys":{"R-HOVED":[[[-295,9760],[4735,9760],[4735,18920],[-295,18920]],[[6911,9760],[10800,9760],[10800,18920],[6911,18920]]],"R-KVIST-V":[[[3553,11814],[4855,11814],[4855,12516],[3553,12516]],[[3553,16015],[4855,16015],[4855,16713],[3553,16713]]],"R-KVIST-O":[[[6344,11814],[7646,11814],[7646,12516],[6344,12516]],[[6344,16015],[7646,16015],[7646,16713],[6344,16713]]],"R-SKUR":[]}};
+const T = THREE, M = v => v / 1000;
+const k44 = Math.tan(44*Math.PI/180), k46 = Math.tan(46*Math.PI/180), k27 = Math.tan(27*Math.PI/180);
+const INF = Infinity;
+
+// Tagflader (top), mm. Hovedtag: saddeltag 44° med halvvalm 46°; kviste 27°.
+const hovedTop = (x,y,notch=true) => {
+  if (x<-300||x>11500||y<-300||y>28800) return INF;
+  if (notch && y>9760 && y<18920 && ((x<4735)||(x>6911&&x<10800))) return INF;
+  return Math.min(2857+(x+300)*k44, 2857+(11500-x)*k44, 5350+(y+300)*k46, 5350+(28800-y)*k46);
+};
+const kvV = (x,y) => (x<-250||x>5600||y<9510||y>19170) ? INF : 5520+(x+250)*k27;
+const kvO = (x,y) => (x<5600||x>11050||y<9510||y>19170) ? INF : 5520+(11050-x)*k27;
+const BUND = {"R-HOVED":[(x,y)=>hovedTop(x,y)-420,(x,y)=>hovedTop(x,y,false)], "R-KVIST-V":[(x,y)=>kvV(x,y)-340], "R-KVIST-O":[(x,y)=>kvO(x,y)-340], "R-SKUR":[()=>2605]};
+
+const dark = matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme!=='light' || document.documentElement.dataset.theme==='dark';
+const mat = c => new T.MeshLambertMaterial({color:c, side:T.DoubleSide});
+const MAT = {
+  950: mat(0xb5583f), 230: mat(0xdcc9a3), 250: mat(0x9c8a6a), ind: mat(0xf2efe9), brand: mat(0xe7a07a), kol: mat(0xcfe3ea),
+  daek: mat(0xcbbfae), tag: mat(0x4a5157), glas: new T.MeshLambertMaterial({color:0x8fc9ec, transparent:true, opacity:.45, side:T.DoubleSide}),
+  doer: mat(0x7a5236), jord: new T.MeshLambertMaterial({color: dark?0x1d2b22:0xb9cfa4})
+};
+const wallMat = w => w.type==='brandvaeg' ? MAT.brand : w.tykkelse_mm>=900 ? MAT[950] : w.tykkelse_mm===230 ? MAT[230] : w.tykkelse_mm===250 ? MAT[250] : MAT.ind;
+
+const canvas = document.getElementById('c');
+const R = new T.WebGLRenderer({canvas, antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene = new T.Scene();
+scene.background = new T.Color(dark?0x0d1620:0xdfe9f1);
+const cam = new T.PerspectiveCamera(40, 1, .1, 500);
+scene.add(new T.HemisphereLight(0xffffff, dark?0x223322:0x8a9a7a, .75));
+const sun = new T.DirectionalLight(0xffffff, .75); sun.position.set(-20,30,25); scene.add(sun);
+
+const grp = {L0:new T.Group(), L1:new T.Group(), L2:new T.Group(), tag:new T.Group()};
+Object.values(grp).forEach(g=>scene.add(g));
+const ground = new T.Mesh(new T.CircleGeometry(45,48), MAT.jord);
+ground.rotation.x = -Math.PI/2; ground.position.set(M(5600),M(-100)-.005,-M(14250)); scene.add(ground);
+
+// ---- vægge med top/bund fulgt efter tagene og huller til døre/vinduer
+const aabPr = {}; D.aab.forEach(a=>(aabPr[a.vaeg] ??= []).push(a));
+D.vaegge.forEach(w => {
+  const [xa,ya]=w.start, [xb,yb]=w.slut, L=Math.hypot(xb-xa,yb-ya), ux=(xb-xa)/L, uy=(yb-ya)/L, t=w.tykkelse_mm, e=t/2;
+  const base = D.etager[w.etage], N=28, top=[], bot=[];
+  for (let i=0;i<=N;i++){
+    const s=-e+(L+2*e)*i/N, x=xa+ux*s, y=ya+uy*s;
+    let z = INF; (w.fastgoer_top_til||[]).forEach(r=>{z=Math.min(z,BUND[r][0](x,y))});
+    top.push([s, z===INF ? w.hoejde_mm : z-base]);
+    let b = 0; (w.fastgoer_bund_til||[]).forEach(r=>{const f=BUND[r][1]||BUND[r][0], v=f(x,y); if(v<INF) b=Math.max(b,v-base)});
+    bot.push([s,b]);
+  }
+  const sh = new T.Shape();
+  sh.moveTo(M(bot[0][0]),M(bot[0][1])); bot.slice(1).forEach(p=>sh.lineTo(M(p[0]),M(p[1])));
+  top.slice().reverse().forEach(p=>sh.lineTo(M(p[0]),M(Math.max(p[1], bot[0][1]+50))));
+  const extra = [];
+  (aabPr[w.id]||[]).forEach(a => {
+    const c=a.afstand_fra_start_mm, b=a.bredde_mm/2, z0=Math.max(a.brystning_mm||0, 30), z1=(a.brystning_mm||0)+a.hoejde_mm;
+    const ht = h => top.reduce((m,p)=>Math.abs(p[0]-c)<b+L/N?Math.min(m,p[1]):m, INF);
+    if (z1 > ht() - 30) return;
+    const ho = new T.Path(); ho.moveTo(M(c-b),M(z0)); ho.lineTo(M(c+b),M(z0)); ho.lineTo(M(c+b),M(z1)); ho.lineTo(M(c-b),M(z1)); ho.closePath();
+    sh.holes.push(ho);
+    if (a.type==='vindue' || a.udvendig) extra.push([c, z0, z1, a.bredde_mm, a.type==='vindue' ? MAT.glas : MAT.doer]);
+  });
+  const g = new T.ExtrudeGeometry(sh, {depth:M(t), bevelEnabled:false}); g.translate(0,0,-M(t)/2);
+  const X=new T.Vector3(ux,0,-uy), Y=new T.Vector3(0,1,0), Z=new T.Vector3().crossVectors(X,Y);
+  const m4 = new T.Matrix4().makeBasis(X,Y,Z).setPosition(M(xa),M(base),-M(ya));
+  const mesh = new T.Mesh(g, wallMat(w)); mesh.applyMatrix4(m4); grp[w.etage].add(mesh);
+  extra.forEach(([c,z0,z1,bw,mt]) => { const p=new T.Mesh(new T.BoxGeometry(M(bw),M(z1-z0),.02), mt); p.position.set(M(c),M(z0)+M(z1-z0)/2,0); p.applyMatrix4(m4); grp[w.etage].add(p); });
+});
+
+// ---- dæk
+const shape = (pts, holes=[]) => { const s=new T.Shape(pts.map(p=>new T.Vector2(M(p[0]),M(p[1])))); holes.forEach(h=>s.holes.push(new T.Path(h.map(p=>new T.Vector2(M(p[0]),M(p[1])))))); return s; };
+D.daek.forEach(d => {
+  const g = new T.ExtrudeGeometry(shape(d.omrids, d.huller||[]), {depth:M(d.tykkelse_mm), bevelEnabled:false});
+  g.rotateX(-Math.PI/2); g.translate(0, M(D.etager[d.etage]-d.tykkelse_mm), 0);
+  grp[d.etage].add(new T.Mesh(g, MAT.daek));
+});
+
+// ---- tage: 2D-form i plan, højde fra tagfladens funktion
+const tagflade = (pts, holes, zf) => {
+  const g = new T.ShapeGeometry(shape(pts, holes)), p = g.attributes.position;
+  for (let i=0;i<p.count;i++){ const x=p.getX(i)*1000, y=p.getY(i)*1000; p.setXYZ(i, M(x), M(zf(x,y)), -M(y)); }
+  g.computeVertexNormals(); grp.tag.add(new T.Mesh(g, MAT.tag));
+};
+const w44=(x)=>2857+(x+300)*k44, e44=(x)=>2857+(11500-x)*k44;
+tagflade([[-300,-300],[2281.6,-300],[5600,2795],[5600,25705],[2281.6,28800],[-300,28800],[-300,18920],[4735,18920],[4735,9760],[-300,9760]], [], (x)=>w44(x));
+tagflade([[11500,-300],[11500,28800],[8918.4,28800],[5600,25705],[5600,2795],[8918.4,-300]], [[[6911,9760],[10800,9760],[10800,18920],[6911,18920]]], (x)=>e44(x));
+tagflade([[2281.6,-300],[8918.4,-300],[5600,2795]], [], (x,y)=>5350+(y+300)*k46);
+tagflade([[2281.6,28800],[5600,25705],[8918.4,28800]], [], (x,y)=>5350+(28800-y)*k46);
+tagflade([[-250,9510],[5600,9510],[5600,19170],[-250,19170]], D.ovenlys["R-KVIST-V"], (x)=>5520+(x+250)*k27);
+tagflade([[5600,9510],[11050,9510],[11050,19170],[5600,19170]], D.ovenlys["R-KVIST-O"], (x)=>5520+(11050-x)*k27);
+tagflade([[0,10390],[0,18400],[-4000,18400],[-4000,10390]], [], ()=>2755);
+
+// ---- kamera og styring
+const ctl = new T.OrbitControls(cam, canvas);
+ctl.enableDamping = true; ctl.target.set(M(4000), M(3500), -M(14250));
+ctl.maxPolarAngle = Math.PI*0.495; ctl.minDistance = 5; ctl.maxDistance = 120;
+const home = () => { cam.position.set(M(4000)-26, 22, -M(14250)+34); ctl.target.set(M(4000), M(3500), -M(14250)); ctl.update(); };
+home();
+
+const size = () => { const w=innerWidth, h=innerHeight; R.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); };
+addEventListener('resize', size); size();
+
+// ---- knapper
+let lvl = 'all', tag = true;
+const btn = id => document.getElementById(id);
+const opdater = () => {
+  const order = ['L0','L1','L2'], idx = lvl==='all' ? 2 : order.indexOf(lvl);
+  order.forEach((l,i)=>grp[l].visible = i<=idx);
+  grp.tag.visible = tag && lvl==='all';
+  ['all','L0','L1','L2'].forEach(l=>btn('b-'+l).setAttribute('aria-pressed', String(l===lvl)));
+  btn('b-tag').setAttribute('aria-pressed', String(tag));
+};
+['all','L0','L1','L2'].forEach(l=>btn('b-'+l).addEventListener('click',()=>{lvl=l; opdater();}));
+btn('b-tag').addEventListener('click',()=>{tag=!tag; if(tag) lvl='all'; opdater();});
+btn('b-reset').addEventListener('click',()=>{lvl='all'; tag=true; opdater(); home();});
+opdater();
+
+document.getElementById('load').remove();
+let hintGone = false; canvas.addEventListener('pointerdown',()=>{ if(!hintGone){ hintGone=true; document.getElementById('hint').style.opacity=0; } });
+R.setAnimationLoop(()=>{ ctl.update(); R.render(scene, cam); });
+}
+</script>
+</body>
+</html>
