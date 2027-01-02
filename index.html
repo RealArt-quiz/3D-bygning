@@ -80,7 +80,7 @@ footer{margin-top:44px;background:var(--soft);padding-block:28px 40px;font-size:
 <div><h3>Garagegulvet</h3><p>Dækket er slidlag, lecabeton og klaplag uden isolering. Det skal hugges op og lægges nyt med isolering, fugtspærre og gulvvarme. Kør rør til bad og te-køkken samtidig.</p></div>
 <div><h3>Nordvæggen</h3><p>Fotos viser klink og tyk væg vest for porten. Jeg har skønnet samme opbygning som resten, ca. 25 cm. Mål tykkelsen, og tjek isolering og vindspærre, før de nye vægge bygges sammen med den.</p></div>
 <div><h3>Glasset i gavlen</h3><p>Glastrekanterne mod vest er bevaret i alle forslag. Er det gammelt glas, bliver det et koldt punkt i et isoleret rum, så regn med nye ruder.</p></div>
-<div><h3>Varmepumpen</h3><p>Udedelen står på nordsiden og bliver stående i alle forslag. I forslag A kommer køkkenvinduet tæt over den.</p></div>
+<div><h3>Varmepumpen</h3><p>Udedelen står på nordsiden og bliver stående i alle forslag. I forslag A sidder køkkenvinduet tæt over den, men til gengæld står teknikskabet lige på den anden side af væggen.</p></div>
 <div><h3>Afstand og udhæng</h3><p>Situationsplanen viser ca. 3 m til stien mod øst. Væggen rykker 25 cm ud, og udhænget ved facaden skrumper fra ca. 50 til 25 cm. Mål op, og tjek skel- og brandkrav.</p></div>
 </div></section>
 <footer><div class="wrap"><h3>Hvad modellen bygger på</h3><ul>
@@ -104,14 +104,14 @@ const VARS={
   new:true,terr:'',
   rooms:[['Alrum og te-køkken',.24,1.94,3.85,6.0,2.05,3.35],['Bad',.24,.24,3.85,1.84,2.05,1.05],['Værelse 1',4.09,3.17,7.7,6.0,5.35,4.25],['Værelse 2',4.09,.24,7.7,3.07,5.35,2.05]],
   N:[{s0:1.35,s1:2.55,z0:1.08,z1:1.95},{s0:5.2,s1:7.3,z0:.5,z1:2.0,m:1}],S:[{s0:2.55,s1:3.6,z0:1.45,z1:2.0},{s0:4.25,s1:5.31,z0:.35,z1:2.0}],
-  V:[{s0:3.4,s1:5.95,z0:0,z1:2.05,m:1}],E:[TRI_E],B:[{s0:2.0,s1:2.85,z0:0,z1:2.05},{s0:3.4,s1:4.25,z0:0,z1:2.05}],
+  V:[{s0:3.4,s1:5.1,z0:0,z1:2.05,m:1}],E:[TRI_E],B:[{s0:2.0,s1:2.85,z0:0,z1:2.05},{s0:3.4,s1:4.25,z0:0,z1:2.05}],
   P:[['x',.24,3.85,1.84,1.94,[{s0:2.9,s1:3.65,z0:0,z1:2.05}]],['x',4.09,7.7,3.07,3.17,[]]],
   doors:[['y',4.09,2.0,.85,1,1],['y',4.09,4.25,.85,1,-1]],slide:[['x',2.1,2.88,1.95]],
   wet:[.24,.24,3.85,1.84],
-  f:b=>{kitchenN(b,1.05,3.25);tall(b,3.25,3.85,5.4,6.0);sofa(b,.45,2.5,1.98,2.85);table(b,1.95,4.2);
-   shower(b,.24,.24,1.25,1.84);b(1.4,2.0,.24,.86,0,1.75,C.white);wc(b,2.3,.24);basin(b,2.95,3.65,.24,.69);
+  f:b=>{/* te-køkken fra hjørne til hjørne, teknikskab mod den bærende væg */b(.25,3.24,5.4,6.0,.1,.88,C.cab);b(.25,3.24,5.37,6.0,.88,.92,C.oak);b(1.0,1.45,5.5,5.88,.921,.926,C.steel);b(2.3,2.82,5.48,5.9,.921,.926,C.black);b(3.25,3.84,5.38,5.99,0,2.05,C.grey);sofa(b,.45,2.5,1.98,2.85);table(b,1.95,3.98);
+   shower(b,.24,.24,1.25,1.84);b(1.32,1.92,.24,.86,0,2.05,C.white);wc(b,2.3,.24);basin(b,2.95,3.65,.24,.69);
    bed(b,5.7,7.7,4.45,5.85);ward(b,5.35,7.7,3.17,3.77);desk(b,4.15,5.35,5.4,6.0);bed(b,5.7,7.7,.45,1.85);ward(b,5.35,7.7,2.47,3.07)},
-  list:['Alle fire facadeåbninger genbruges. Kun køkkenvinduet mod nord er nyt.','Ingen gangareal: værelser og bad åbner direkte til alrummet, som i HusCompagniets L104. Glasgavlen er taget fra Milton Huses L120.','Badet bliver ved sydvæggen, tæt på det gamle WC-afløb, med plads til vaskesøjle.','Portåbningen lukkes med let væg og et 2,1 m bredt vindue.']},
+  list:['Alle fire facadeåbninger genbruges, men det nordligste fag i vestgavlen mures til. De 1,7 m, der er tilbage, bliver dobbeltdør. Køkkenvinduet mod nord er nyt.','Ingen gangareal: værelser og bad åbner direkte til alrummet, som i HusCompagniets L104. Glasgavlen er taget fra Milton Huses L120.','Badet bliver ved sydvæggen, tæt på det gamle WC-afløb.','Vaskesøjlen har sit eget skab.','Te-køkkenet går fra hjørne til hjørne med 3 m bordplade. Køleskabet er tænkt under bordet.','Teknikskabet på ca. 60 × 60 cm står for enden af køkkenet, lige inden for varmepumpens udedel.','Portåbningen lukkes med let væg og et 2,1 m bredt vindue.']},
  C:{name:'Forslag C',title:'Forslag C: bad mod nord, terrasse mod syd',text:'Her ligger arbejdspladsen i alrummet, så begge værelser kan være soverum. Hoveddøren ligger mod nord ved hovedhuset, terrassedøren mod syd i solen, og badet ligger i nordøsthjørnet. Alrummet får et 2,15 m langt arbejds- og hobbybord til to.',
   new:true,terr:'S',path:'N',ys:[.24,3.07,3.17,6.0],ys2:[.24,3.6,3.7,6.0],
   rooms:[['Alrum og entré',4.09,.24,7.7,6.0,5.3,2.55],['Bad',6.0,3.7,7.7,6.0,6.85,4.85],['Værelse 1',.24,3.17,3.85,6.0,2.3,4.2],['Værelse 2',.24,.24,3.85,3.07,2.3,2.0]],cut:4.32,
@@ -140,14 +140,15 @@ const VARS={
 VARS.B={...VARS.C,name:'Forslag B',title:'Forslag B: eget kontor og hobbyrum til to',text:'Samme plan som forslag C, men arbejdspladsen er flyttet ind i rummet mod syd. Døren kan lukkes om arbejdet, og alrummet får plads til et rigtigt spisebord og et større te-køkken.',E:[],
   rooms:[['Alrum og entré',4.09,.24,7.7,6.0,5.3,2.75],VARS.C.rooms[1],['Soveværelse',.24,3.17,3.85,6.0,2.3,4.2],['Kontor og hobby',.24,.24,3.85,3.07,2.2,1.75]],
   f:b=>{/* te-køkken i vinkel */b(5.9,6.45,3.0,3.6,0,2.0,C.cab);b(6.45,7.7,3.0,3.6,.1,.88,C.cab);b(6.45,7.7,2.97,3.6,.88,.92,C.oak);b(7.1,7.7,1.95,2.97,.1,.88,C.cab);b(7.07,7.7,1.95,2.97,.88,.92,C.oak);b(6.55,6.95,3.12,3.48,.921,.926,C.steel);b(7.18,7.6,2.15,2.65,.921,.926,C.black);
-   sofaV(b);table(b,6.05,1.6);ward(b,4.1,4.5,4.4,5.9);bathN(b);
+   sofaV(b);table(b,6.05,1.6);/* garderobe og teknikskab, 60 cm dybt */b(4.1,4.7,4.4,5.19,0,2.05,C.white);b(4.1,4.7,5.21,5.95,0,2.05,C.grey);bathN(b);
    bed(b,.24,2.24,4.2,5.8);ward(b,.24,2.6,3.17,3.77);
    /* kontor: bord til to langs vestvæggen */b(.25,.95,.3,2.9,.71,.75,C.oak);for(const y of[.32,1.585,2.85])b(.27,.9,y,y+.03,0,.71,C.black);
    for(const y of[.95,2.25]){b(.44,.47,y-.27,y+.27,.86,1.2,C.black);b(.42,.48,y-.04,y+.04,.75,.87,C.black);b(.7,.83,y-.2,y+.2,.75,.765,C.grey);b(1.03,1.45,y-.21,y+.21,.43,.49,C.black);b(1.45,1.49,y-.2,y+.2,.49,.92,C.black);b(1.21,1.27,y-.03,y+.03,.05,.43,C.black);b(1.06,1.42,y-.03,y+.03,.02,.06,C.black);b(1.21,1.27,y-.18,y+.18,.02,.06,C.black)}
    /* hobbybænk med værktøjstavle og skab */b(3.25,3.84,.3,1.85,.86,.9,C.oak);for(const y of[.32,1.79])b(3.3,3.8,y,y+.04,0,.86,C.black);b(3.3,3.8,.36,1.79,.2,.23,C.oak);b(3.3,3.6,.45,.85,.23,.5,C.blue);b(3.3,3.6,1.0,1.4,.23,.45,C.grey);b(3.815,3.84,.35,1.8,1.1,1.75,C.cab);
    for(const[y,z,h]of[[.5,1.25,.35],[.75,1.3,.25],[1.0,1.2,.4],[1.25,1.35,.2],[1.5,1.2,.38]])b(3.79,3.814,y,y+.05,z,z+h,C.steel);
+   /* symaskine og 3D-printer */b(3.45,3.62,.45,.85,.9,.95,C.white);b(3.48,3.6,.75,.85,.95,1.18,C.white);b(3.48,3.6,.45,.85,1.13,1.22,C.white);b(3.4,3.8,1.38,1.78,.9,.95,C.black);b(3.4,3.8,1.38,1.78,1.3,1.34,C.black);for(const x of[3.4,3.77])for(const y of[1.38,1.75])b(x,x+.03,y,y+.03,.95,1.3,C.black);b(3.54,3.66,1.52,1.64,.97,1.08,C.blue);
    b(1.35,2.95,2.62,3.06,0,2.05,C.white)},
-  list:['Skrivebordet er 2,6 m langt, så der er 1,3 m til hver. Vinduet sidder til siden, så solen ikke står lige ind i skærmene.','En hobbybænk i ståhøjde på 1,55 m står ved vinduet med værktøjstavle på væggen og et skab ved siden af.','Alrummet får spisebord til fire og te-køkken i vinkel med mere bordplads.','Der er ét soveværelse tilbage. Skal der være plads til overnattende gæster, kan skabet på kontoret byttes til en smal daybed.','Vinduet i østgavlen fra forslag C er ikke nødvendigt her, så der spares en åbning. Det lille gamle gavlvindue lukkes, fordi badets væg rammer det.','Terrassedør, bad og afløb er som i forslag C, så overligger og det lange afløb skal stadig afklares.']};
+  list:['Skrivebordet er 2,6 m langt, så der er 1,3 m til hver. Vinduet sidder til siden, så solen ikke står lige ind i skærmene.','Hobbybænken på 1,55 m har plads til symaskine og 3D-printer, og skabet ved siden af rummer garn, stof og maling. Der bør være udsugning ved bænken til printer og maling.','Skabet i entréen er delt i garderobe og et 60 × 74 cm teknikskab til varmtvandsbeholder, gulvvarmefordeler og eventuel indedel til luft-vand varmepumpe.','Alrummet får spisebord til fire og te-køkken i vinkel med mere bordplads.','Der er ét soveværelse tilbage. Skal der være plads til overnattende gæster, kan skabet på kontoret byttes til en smal daybed.','Vinduet i østgavlen fra forslag C er ikke nødvendigt her, så der spares en åbning. Det lille gamle gavlvindue lukkes, fordi badets væg rammer det.','Terrassedør, bad og afløb er som i forslag C, så overligger og det lange afløb skal stadig afklares.']};
 /* møbler */
 const kitchenN=(b,x0,x1)=>{b(x0,x1,5.4,6.0,.1,.88,C.cab);b(x0,x1,5.37,6.0,.88,.92,C.oak);b(x0+.45,x0+.95,5.5,5.88,.921,.926,C.steel);b(x1-.7,x1-.15,5.48,5.9,.921,.926,C.black)},
 kitchenE=(b,y0,y1)=>{b(7.1,7.7,y0+.6,y1,.1,.88,C.cab);b(7.07,7.7,y0+.6,y1,.88,.92,C.oak);tall(b,7.1,7.7,y0,y0+.6);b(7.2,7.58,y1-.75,y1-.3,.921,.926,C.steel);b(7.18,7.6,y0+.75,y0+1.25,.921,.926,C.black)},
@@ -393,7 +394,7 @@ $('u').innerHTML=[['Annekset med 195 mm',.16,''],['Krav ved ombygning',.18,'k'],
 /* ---------- Betjening ---------- */
 const group=(id,items,get,set)=>{const el=$(id);el.innerHTML=items.map(([k,t])=>`<button type="button" data-v="${k}">${t}</button>`).join('');const up=()=>[...el.children].forEach(b=>b.setAttribute('aria-pressed',String(get(b.dataset.v))));el.onclick=e=>{const b=e.target.closest('button');if(b){set(b.dataset.v);refresh()}};return up};
 const go=r=>{cam.ex=r[0]-CX;cam.ez=-(r[1]-CY);cam.yaw=r[2];cam.pitch=-.1};
-const SPOT={A:[['Alrum',3.5,2.35,2.2],['Te-køkken',.7,3.1,1.0],['Bad',3.3,1.55,3.55],['Værelse 1',4.4,3.7,.75],['Værelse 2',4.45,2.7,-.75]],B:[['Alrum',4.45,3.3,-.72],['Entré',5.4,3.2,1.75],['Kontor',3.5,2.5,3.55],['Hobbybænk',1.75,2.3,-.75],['Soveværelse',3.6,3.7,2.4],['Bad',6.25,5.75,-.95]],C:[['Alrum',4.45,3.3,-.72],['Arbejdsplads',4.75,2.55,-.55],['Entré',5.4,3.2,1.75],['Bad',6.25,5.75,-.95],['Værelse 1',3.6,3.7,2.4],['Værelse 2',3.55,2.75,-2.4]],0:[['Værelse',3.5,3.6,2.5],['Kammer',2.0,2.8,-2.1],['Garage',7.3,.6,2.1]]};
+const SPOT={A:[['Alrum',3.5,2.35,2.2],['Te-køkken',.6,3.2,.95],['Bad',3.3,1.55,3.55],['Værelse 1',4.4,3.7,.75],['Værelse 2',4.45,2.7,-.75]],B:[['Alrum',4.45,3.3,-.72],['Entré',5.4,3.2,1.75],['Kontor',3.5,2.5,3.55],['Hobbybænk',1.75,2.3,-.75],['Soveværelse',3.6,3.7,2.4],['Bad',6.25,5.75,-.95]],C:[['Alrum',4.45,3.3,-.72],['Arbejdsplads',4.75,2.55,-.55],['Entré',5.4,3.2,1.75],['Bad',6.25,5.75,-.95],['Værelse 1',3.6,3.7,2.4],['Værelse 2',3.55,2.75,-2.4]],0:[['Værelse',3.5,3.6,2.5],['Kammer',2.0,2.8,-2.1],['Garage',7.3,.6,2.1]]};
 function rooms(){const on=state.view==='inde';$('rooms').style.display=on?'flex':'none';$('walk').style.display=on?'grid':'none';$('rooms').innerHTML=on?SPOT[state.v].map((r,i)=>`<button type="button" data-i="${i}">${r[0]}</button>`).join(''):''}
 $('rooms').onclick=e=>{const b=e.target.closest('button');if(b){go(SPOT[state.v][b.dataset.i].slice(1));dirty()}};
 const setView=v=>{state.view=v;if(v==='inde')go(SPOT[state.v][0].slice(1));else LOOK[v]()};
